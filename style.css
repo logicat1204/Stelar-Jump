@@ -1,0 +1,367 @@
+/* ==========================================================================
+   SALTO ESTELAR — estilos
+   ========================================================================== */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: #0a0d1a;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #eaf0ff;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, #21306b 0%, #0a0d1a 60%),
+    #0a0d1a;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+#stage {
+  position: relative;
+  width: min(100%, calc((100vh - 20px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  max-width: 1280px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #101528;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .65), 0 0 0 2px rgba(120, 160, 255, .15);
+  touch-action: none;
+  user-select: none;
+}
+
+canvas#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: auto;
+}
+
+.hidden { display: none !important; }
+
+/* ==========================================================================
+   HUD
+   ========================================================================== */
+#hud {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  pointer-events: none;
+  font-family: "Consolas", "SF Mono", ui-monospace, monospace;
+  flex-wrap: wrap;
+}
+
+.hud-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(6, 10, 24, .58);
+  border: 1px solid rgba(150, 190, 255, .22);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, .35);
+}
+
+.hud-lbl {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: #8fb2ff;
+  font-weight: 700;
+}
+
+.hud-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: .5px;
+  min-width: 14px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+}
+
+.hud-power { margin-left: auto; }
+.hud-power span { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #ffd166; }
+.hud-power.is-big span { color: #7dffb0; }
+.hud-power.is-star span { color: #ff9de2; }
+
+/* ==========================================================================
+   BARRA DEL JEFE
+   ========================================================================== */
+#bossbar {
+  position: absolute;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(70%, 640px);
+  pointer-events: none;
+  z-index: 4;
+}
+.bossbar-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+  font-family: "Consolas", ui-monospace, monospace;
+}
+.bossbar-name { font-size: 12px; font-weight: 800; letter-spacing: 3px; color: #ffd9d9; text-shadow: 0 2px 6px #000; }
+.bossbar-state { font-size: 10px; font-weight: 800; letter-spacing: 2px; color: #ffb3b3; }
+.bossbar-track {
+  height: 14px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .6);
+  border: 2px solid rgba(255, 120, 120, .5);
+  overflow: hidden;
+}
+#bossbar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ff5252, #ff9d3c, #ffe066);
+  transition: width .25s ease;
+}
+
+/* ==========================================================================
+   OVERLAY
+   ========================================================================== */
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 14px 22px;
+  text-align: center;
+  background: radial-gradient(900px 500px at 50% 30%, rgba(28, 40, 92, .88), rgba(6, 9, 20, .96));
+  backdrop-filter: blur(3px);
+  overflow-y: auto;
+  pointer-events: auto;
+  animation: fadeIn .22s ease;
+}
+/* centra el contenido cuando sobra sitio y permite desplazarlo cuando no cabe */
+.screen > :first-child { margin-top: auto; }
+.screen > :last-child { margin-bottom: auto; }
+
+@keyframes fadeIn { from { opacity: 0; transform: scale(.99); } to { opacity: 1; transform: scale(1); } }
+
+.logo h1 {
+  font-size: clamp(28px, 4.6vw, 56px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  line-height: .95;
+  color: #fff;
+  text-shadow: 0 0 26px rgba(120, 170, 255, .55), 0 6px 0 rgba(0, 0, 0, .45);
+}
+.logo h1 span {
+  display: block;
+  background: linear-gradient(180deg, #ffd166, #ff8a3c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 4px 0 rgba(120, 40, 0, .5));
+}
+.tagline { margin-top: 7px; font-size: clamp(10px, 1.3vw, 14px); letter-spacing: 2.5px; color: #9fb6e8; text-transform: uppercase; }
+
+.hero-strip { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  border: 2px solid;
+}
+.chip-hero    { color: #8fd0ff; border-color: #3b7dd8; background: rgba(59, 125, 216, .16); }
+.chip-goomba  { color: #e0b183; border-color: #a06a3a; background: rgba(160, 106, 58, .16); }
+.chip-runner  { color: #ff9b9b; border-color: #d24545; background: rgba(210, 69, 69, .16); }
+.chip-thrower { color: #d9a3ff; border-color: #8a4bd8; background: rgba(138, 75, 216, .16); }
+.chip-boss    { color: #ffd166; border-color: #d8a12b; background: rgba(216, 161, 43, .16); }
+.chip-onda     { color: #c8b6ff; border-color: #7a5cc8; background: rgba(122, 92, 200, .16); }
+.chip-bomber   { color: #ffb09b; border-color: #d8452b; background: rgba(216, 69, 43, .16); }
+.chip-volador  { color: #b9d4ff; border-color: #3d5aa8; background: rgba(61, 90, 168, .16); }
+.chip-saltarin { color: #a8ffc4; border-color: #2f9c5c; background: rgba(47, 156, 92, .16); }
+.chip-clon     { color: #8ff0ff; border-color: #2f7f8c; background: rgba(47, 127, 140, .16); }
+
+.menu-actions { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+
+.btn {
+  min-width: 250px;
+  padding: 7px 22px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #dfe8ff;
+  background: linear-gradient(180deg, rgba(58, 78, 150, .75), rgba(30, 42, 92, .85));
+  border: 2px solid rgba(140, 180, 255, .35);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .1s, box-shadow .15s, background .15s, border-color .15s;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, .35);
+}
+.btn:hover { transform: translateY(-2px); border-color: rgba(160, 210, 255, .8); background: linear-gradient(180deg, rgba(78, 108, 200, .85), rgba(40, 58, 130, .9)); }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
+.btn-primary {
+  color: #201400;
+  background: linear-gradient(180deg, #ffe08a, #ffab2e);
+  border-color: #fff0bb;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+}
+.btn-primary:hover { background: linear-gradient(180deg, #fff0b8, #ffbb45); }
+
+.level-select { width: min(100%, 720px); }
+.level-select h2 {
+  font-size: 11px; letter-spacing: 3px; color: #8fb2ff;
+  font-weight: 800; margin-bottom: 7px;
+}
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 7px;
+}
+@media (max-width: 620px) { .level-grid { grid-template-columns: repeat(5, 1fr); } }
+
+.lv {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+  border-radius: 10px;
+  border: 2px solid rgba(140, 180, 255, .3);
+  background: rgba(24, 34, 74, .8);
+  color: #dfe8ff;
+  font-family: "Consolas", ui-monospace, monospace;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.lv small { font-size: 7px; letter-spacing: .5px; color: #8fb2ff; font-weight: 700; }
+.lv:hover { transform: translateY(-3px); border-color: #7fd0ff; background: rgba(40, 58, 120, .95); }
+.lv.locked { opacity: .35; cursor: not-allowed; border-style: dashed; }
+.lv.locked:hover { transform: none; border-color: rgba(140, 180, 255, .3); background: rgba(24, 34, 74, .8); }
+.lv.done::after {
+  content: "★";
+  position: absolute; top: 2px; right: 5px;
+  font-size: 10px; color: #ffd166;
+}
+.lv.boss { background: rgba(74, 26, 40, .85); border-color: rgba(255, 120, 120, .45); }
+.lv.boss:hover { border-color: #ff8f8f; background: rgba(110, 32, 48, .95); }
+
+.help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 760px);
+  text-align: left;
+  font-size: 10.5px;
+  line-height: 1.42;
+  color: #b9c9ee;
+}
+@media (max-width: 700px) { .help { grid-template-columns: 1fr; } }
+.help h3 { font-size: 10px; letter-spacing: 2.5px; color: #8fb2ff; margin-bottom: 6px; }
+.help ul { list-style: none; }
+.help li::before { content: "• "; color: #ffd166; }
+.help b { color: #fff; }
+
+/* ------- intro ------- */
+.intro-card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.intro-kicker { font-size: 12px; letter-spacing: 6px; color: #ffd166; font-weight: 800; }
+.intro-card h2 { font-size: clamp(28px, 4.6vw, 52px); font-weight: 900; letter-spacing: 2px; }
+.intro-sub { font-size: 13px; letter-spacing: 3px; color: #9fb6e8; text-transform: uppercase; }
+.loader { width: 260px; height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 12px; }
+#loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd166, #ff7b3c); }
+
+/* ------- títulos de pantalla ------- */
+.screen-title { font-size: clamp(26px, 4.4vw, 54px); font-weight: 900; letter-spacing: 3px; }
+.screen-title-good { color: #7dffb0; text-shadow: 0 0 30px rgba(80, 255, 160, .45); }
+.screen-title-bad  { color: #ff8080; text-shadow: 0 0 30px rgba(255, 80, 80, .45); }
+.screen-sub { font-size: 13px; letter-spacing: 2px; color: #9fb6e8; text-transform: uppercase; }
+
+/* ------- estadísticas ------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(140px, 190px));
+  gap: 10px;
+}
+.stats-big { grid-template-columns: repeat(3, minmax(140px, 190px)); }
+@media (max-width: 620px) { .stats, .stats-big { grid-template-columns: 1fr; } }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(20, 30, 62, .8);
+  border: 1px solid rgba(140, 180, 255, .22);
+}
+.stat span { font-size: 9.5px; letter-spacing: 2px; color: #8fb2ff; font-weight: 700; text-transform: uppercase; }
+.stat b { font-size: 20px; font-family: "Consolas", ui-monospace, monospace; color: #fff; }
+
+/* ==========================================================================
+   CONTROLES TÁCTILES
+   ========================================================================== */
+#touch {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 18px 18px;
+  pointer-events: none;
+  z-index: 5;
+}
+.tpad { display: flex; gap: 12px; pointer-events: auto; }
+.tbtn {
+  width: 66px; height: 66px;
+  border-radius: 50%;
+  border: 2px solid rgba(180, 210, 255, .5);
+  background: rgba(20, 30, 62, .55);
+  color: #eaf0ff;
+  font-size: 22px;
+  font-weight: 900;
+  backdrop-filter: blur(4px);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tbtn:active, .tbtn.down { background: rgba(90, 130, 220, .8); transform: scale(.94); }
+.tbtn-jump { background: rgba(255, 170, 60, .45); border-color: rgba(255, 220, 150, .7); font-size: 26px; }
+.tbtn-jump:active { background: rgba(255, 190, 80, .9); }
+.tbtn-power {
+  width: 60px; height: 60px;
+  font-size: 12px; letter-spacing: .5px;
+  background: rgba(255, 210, 60, .35);
+  border-color: rgba(255, 240, 150, .75);
+  color: #fff6c8;
+}
+.tbtn-power:active, .tbtn-power.down { background: rgba(255, 220, 80, .92); color: #241a00; }

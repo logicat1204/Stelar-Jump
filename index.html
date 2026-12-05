@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Salto Estelar · Aventura de 10 niveles</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="1024" height="576"></canvas>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hidden">
+      <div class="hud-pill"><span class="hud-lbl">NIVEL</span><span id="hud-level" class="hud-val">1</span></div>
+      <div class="hud-pill"><span class="hud-lbl">VIDAS</span><span id="hud-lives" class="hud-val">3</span></div>
+      <div class="hud-pill"><span class="hud-lbl">MONEDAS</span><span id="hud-coins" class="hud-val">0</span></div>
+      <div class="hud-pill"><span class="hud-lbl">PUNTOS</span><span id="hud-score" class="hud-val">0</span></div>
+      <div class="hud-pill"><span class="hud-lbl">TIEMPO</span><span id="hud-time" class="hud-val">10:00</span></div>
+      <div class="hud-pill hud-power" id="hud-power"><span id="hud-power-txt">PEQUEÑO</span></div>
+    </div>
+
+    <!-- ============== BARRA DEL JEFE ============== -->
+    <div id="bossbar" class="hidden">
+      <div class="bossbar-row">
+        <span class="bossbar-name">REY SOMBRA</span>
+        <span id="bossbar-state" class="bossbar-state">NORMAL</span>
+      </div>
+      <div class="bossbar-track"><div id="bossbar-fill"></div></div>
+    </div>
+
+    <!-- ============== OVERLAY / PANTALLAS ============== -->
+    <div id="overlay">
+
+      <!-- TÍTULO -->
+      <section class="screen" id="screen-title">
+        <div class="logo">
+          <h1>SALTO<span>ESTELAR</span></h1>
+          <p class="tagline">Una aventura de plataformas de 10 niveles</p>
+        </div>
+
+        <div class="hero-strip" aria-hidden="true">
+          <div class="chip chip-hero">TÚ</div>
+          <div class="chip chip-goomba">BÁSICO</div>
+          <div class="chip chip-runner">2 VIDAS</div>
+          <div class="chip chip-thrower">BOLAS</div>
+          <div class="chip chip-onda">ONDA</div>
+          <div class="chip chip-bomber">BOMBA</div>
+          <div class="chip chip-volador">VOLADOR</div>
+          <div class="chip chip-saltarin">SALTARÍN</div>
+          <div class="chip chip-clon">CLON</div>
+          <div class="chip chip-boss">JEFE</div>
+        </div>
+
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-action="play">▶ JUGAR</button>
+          <button class="btn" data-action="unlock">🔓 Desbloquear los 10 niveles</button>
+          <button class="btn" data-action="mute" id="btn-mute">🔊 Sonido: ON</button>
+        </div>
+
+        <div class="level-select">
+          <h2>Selecciona un nivel</h2>
+          <div class="level-grid" id="level-grid"></div>
+        </div>
+
+        <div class="help">
+          <div class="help-col">
+            <h3>Controles</h3>
+            <ul>
+              <li><b>← →</b> o <b>A / D</b> — moverse</li>
+              <li><b>ESPACIO</b> / <b>↑</b> / <b>W</b> — saltar (salto alto)</li>
+              <li><b>SHIFT</b> — correr</li>
+              <li><b>X</b> — usar poder (rayo o bola de fuego)</li>
+              <li><b>P</b> — pausa &nbsp;·&nbsp; <b>M</b> — sonido</li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>Cómo se juega</h3>
+            <ul>
+              <li>Golpea los <b>bloques ?</b> con la cabeza.</li>
+              <li>Come un <b>hongo</b> para crecer: te da un golpe de vida extra antes de encoger.</li>
+              <li>Recoge poderes: <b>Rayo</b> (onda negra y amarilla), <b>Vuelo</b> (aletea), <b>Súper Salto</b> (doble salto) y <b>Fuego</b> (bolas de fuego).</li>
+              <li>Pisa la cabeza de los enemigos y llega a la <b>bandera</b>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTRO DE NIVEL -->
+      <section class="screen hidden" id="screen-intro">
+        <div class="intro-card">
+          <p class="intro-kicker">NIVEL <span id="intro-num">1</span></p>
+          <h2 id="intro-name">Pradera Verde</h2>
+          <p class="intro-sub" id="intro-sub">¡Prepárate!</p>
+          <div class="loader"><div id="loader-fill"></div></div>
+        </div>
+      </section>
+
+      <!-- PAUSA -->
+      <section class="screen hidden" id="screen-pause">
+        <h2 class="screen-title">PAUSA</h2>
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-action="resume">▶ Continuar</button>
+          <button class="btn" data-action="restart">⟲ Reiniciar nivel</button>
+          <button class="btn" data-action="menu">⌂ Menú principal</button>
+        </div>
+      </section>
+
+      <!-- MUERTE -->
+      <section class="screen hidden" id="screen-dead">
+        <h2 class="screen-title screen-title-bad">¡TE ATRAPARON!</h2>
+        <p class="screen-sub" id="dead-sub">Te quedan 2 vidas</p>
+      </section>
+
+      <!-- NIVEL COMPLETADO -->
+      <section class="screen hidden" id="screen-clear">
+        <h2 class="screen-title screen-title-good">¡NIVEL COMPLETADO!</h2>
+        <p class="screen-sub" id="clear-name">Pradera Verde</p>
+        <div class="stats">
+          <div class="stat"><span>Enemigos</span><b id="clear-enemies">0</b></div>
+          <div class="stat"><span>Monedas</span><b id="clear-coins">0</b></div>
+          <div class="stat"><span>Tiempo usado</span><b id="clear-time">0:00</b></div>
+          <div class="stat"><span>Bonus</span><b id="clear-bonus">0</b></div>
+        </div>
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-action="next">Siguiente nivel ▶</button>
+          <button class="btn" data-action="menu">⌂ Menú</button>
+        </div>
+      </section>
+
+      <!-- GAME OVER -->
+      <section class="screen hidden" id="screen-gameover">
+        <h2 class="screen-title screen-title-bad">GAME OVER</h2>
+        <p class="screen-sub">Te has quedado sin vidas</p>
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-action="retry">⟲ Reintentar nivel</button>
+          <button class="btn" data-action="menu">⌂ Menú principal</button>
+        </div>
+      </section>
+
+      <!-- VICTORIA -->
+      <section class="screen hidden" id="screen-victory">
+        <div class="logo">
+          <h1>¡VICTORIA!</h1>
+          <p class="tagline">Derrotaste al Rey Sombra y completaste los 10 niveles</p>
+        </div>
+        <div class="stats stats-big">
+          <div class="stat"><span>Puntaje final</span><b id="victory-score">0</b></div>
+          <div class="stat"><span>Monedas totales</span><b id="victory-coins">0</b></div>
+          <div class="stat"><span>Vidas restantes</span><b id="victory-lives">0</b></div>
+        </div>
+        <div class="menu-actions">
+          <button class="btn btn-primary" data-action="menu">⌂ Volver al menú</button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============== CONTROLES TÁCTILES ============== -->
+    <div id="touch" class="hidden">
+      <div class="tpad">
+        <button class="tbtn" data-tkey="left">◀</button>
+        <button class="tbtn" data-tkey="right">▶</button>
+      </div>
+      <div class="tpad">
+        <button class="tbtn" data-tkey="run">RUN</button>
+        <button class="tbtn tbtn-power" data-tkey="power">PODER</button>
+        <button class="tbtn tbtn-jump" data-tkey="jump">▲</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+</body>
+</html>
